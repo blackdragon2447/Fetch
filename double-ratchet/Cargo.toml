@@ -11,6 +11,7 @@ split_owned = "0.1.1"
 x25519-dalek = { version = "2.0.1", features = ["getrandom", "reusable_secrets"], optional = true }
 k256 = { version = "0.13.4", default-features = false, features = ["alloc", "ecdh", "std"], optional = true }
 hmac = { version = "0.12.1", features = ["std"], optional = true }
+generic-array = { version = "1.2.0", features = ["alloc"] }
 
 [features]
 x25519 = ["dep:x25519-dalek"]

@@ -1,4 +1,4 @@
-use bincode::{Decode, Encode};
+use bincode::{BorrowDecode, Decode, Encode};
 
 use crate::kdf::KdfKey;
 
@@ -43,6 +43,9 @@ pub trait DoubleRatchet {
 
     fn encode_pubkey(key: &Self::DhPub) -> Vec<u8>;
     fn decode_pubkey(key: Vec<u8>) -> Self::DhPub;
+
+    fn encode_nonce(nonce: &Self::Nonce) -> Vec<u8>;
+    fn decode_nonce(nonce: Vec<u8>) -> Self::Nonce;
 }
 
 pub struct Header<R: DoubleRatchet + ?Sized> {
@@ -81,6 +84,18 @@ impl<R: DoubleRatchet + ?Sized, Context> Decode<Context> for Header<R> {
             dh_pub: R::decode_pubkey(bincode::Decode::decode(decoder)?),
             prev_chain_len: bincode::Decode::decode(decoder)?,
             cur_chain_len: bincode::Decode::decode(decoder)?,
+        })
+    }
+}
+
+impl<'a, R: DoubleRatchet + ?Sized, Context> BorrowDecode<'a, Context> for Header<R> {
+    fn borrow_decode<D: bincode::de::BorrowDecoder<'a, Context = Context>>(
+        decoder: &mut D,
+    ) -> Result<Self, bincode::error::DecodeError> {
+        Ok(Self {
+            dh_pub: R::decode_pubkey(bincode::BorrowDecode::borrow_decode(decoder)?),
+            prev_chain_len: bincode::BorrowDecode::borrow_decode(decoder)?,
+            cur_chain_len: bincode::BorrowDecode::borrow_decode(decoder)?,
         })
     }
 }

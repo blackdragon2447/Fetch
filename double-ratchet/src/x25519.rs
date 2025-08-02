@@ -96,4 +96,11 @@ where
         key_arr.copy_from_slice(&key);
         Self::DhPub::from(key_arr)
     }
+
+    fn encode_nonce(nonce: &Self::Nonce) -> Vec<u8> {
+        nonce.to_vec()
+    }
+    fn decode_nonce(nonce: Vec<u8>) -> Self::Nonce {
+        GenericArray::clone_from_slice(&nonce)
+    }
 }
